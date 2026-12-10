@@ -1,0 +1,7 @@
+package mavenn.mavenn;
+
+public class HelloWorld {
+    public static void main(String[] args) {
+        System.out.println("Hello from Docker and Jenkins!");
+    }
+}
