@@ -1,5 +1,10 @@
+
 pipeline {
     agent any
+
+    options {
+        skipDefaultCheckout(true)
+    }
 
     environment {
         DOCKER_IMAGE = 'sahanawalave413/jenkins-docker-demo'
@@ -14,9 +19,19 @@ pipeline {
             }
         }
 
+        stage('Verify Environment') {
+            steps {
+                bat 'java -version'
+                bat 'mvn -version'
+                bat 'docker --version'
+                bat 'docker info'
+            }
+        }
+
         stage('Application Build') {
             steps {
                 bat 'mvn clean package'
+                bat 'dir target\\app.jar'
             }
         }
 
@@ -29,6 +44,7 @@ pipeline {
         stage('Docker Image Tagging') {
             steps {
                 bat 'docker tag %DOCKER_IMAGE%:%IMAGE_TAG% %DOCKER_IMAGE%:latest'
+                bat 'docker images'
             }
         }
 
@@ -51,9 +67,12 @@ pipeline {
 
                         docker push %DOCKER_IMAGE%:latest
                         if errorlevel 1 exit /b 1
-
-                        docker logout
                     '''
+                }
+            }
+            post {
+                always {
+                    bat 'docker logout'
                 }
             }
         }
@@ -61,7 +80,7 @@ pipeline {
 
     post {
         success {
-            echo 'Pipeline executed successfully!'
+            echo 'Docker images built and pushed successfully!'
         }
 
         failure {
